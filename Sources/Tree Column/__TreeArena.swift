@@ -3,7 +3,7 @@ public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Pool
 import Memory_Pool
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Storage
 public import Store
 public import Tree
@@ -15,27 +15,27 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
     typealias Slot = __TreeNode<Element, ChildLinks>
 
     @usableFromInline
-    var _column: Ownership.Shared<Slot, Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>>
+    var _column: Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>>.Shared
 
     @usableFromInline
     var rootHandle: Store::Store.Generational.Handle?
 
     @inlinable
     package init() {
-        self._column = Ownership.Shared(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: 1))
+        self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: 1))
         self.rootHandle = nil
     }
 
     @inlinable
     package init() where Element: Copyable, ChildLinks: Copyable {
-        self._column = Ownership.Shared(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: 1))
+        self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: 1))
         self.rootHandle = nil
     }
 
     @inlinable
     package init(minimumCapacity: Index<Element>.Count) {
         let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
-        self._column = Ownership.Shared(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
+        self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
         self.rootHandle = nil
     }
 
@@ -43,7 +43,7 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
     package init(minimumCapacity: Index<Element>.Count)
     where Element: Copyable, ChildLinks: Copyable {
         let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
-        self._column = Ownership.Shared(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
+        self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
         self.rootHandle = nil
     }
 

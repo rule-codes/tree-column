@@ -27,17 +27,11 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/ownership-shared",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/store",
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Generational", "Memory"]),
-        .package(url: "https://github.com/rule-codes/buffer", branch: "main"),
-        .package(url: "https://github.com/rule-codes/buffer-linear", branch: "main"),
-        .package(url: "https://github.com/rule-codes/buffer-ring", branch: "main"),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Ring", "Shared"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
     ],
     targets: [
@@ -49,14 +43,13 @@ let package = Package(
                 .product(name: "Store", package: "store"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear Primitive", package: "buffer-linear"),
-                .product(name: "Buffer Linear Bounded Primitive", package: "buffer-linear"),
-                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Memory Allocator Pool", package: "memory"),
                 .product(name: "Memory Pool", package: "memory"),
                 .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Memory", package: "memory"),
-                .product(name: "Ownership Shared Primitive", package: "ownership-shared"),
+                .product(name: "Buffer Shared", package: "buffer"),
             ]
         ),
         .testTarget(
