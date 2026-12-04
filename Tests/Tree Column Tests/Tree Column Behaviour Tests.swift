@@ -35,7 +35,7 @@ extension `Tree Column Behaviour Tests` {
             let left = try tree.insert(1, at: .child(of: root, at: 0))
             let right = try tree.insert(2, at: .child(of: root, at: 1))
             let grandchild = try tree.insert(3, at: .child(of: left, at: 0))
-            try tree.removeSubtree(at: left)
+            try tree.prune(at: left)
             #expect(tree.count == 2)
             #expect(tree.peek(at: root) == 0)
             #expect(tree.peek(at: right) == 2)
@@ -48,7 +48,7 @@ extension `Tree Column Behaviour Tests` {
             var tree = Tree<Int>()
             let root = try tree.insert(0, at: .root)
             _ = try tree.insert(1, at: .child(of: root, at: 0))
-            try tree.removeSubtree(at: root)
+            try tree.prune(at: root)
             #expect(tree.isEmpty)
             #expect(tree.root == nil)
         }

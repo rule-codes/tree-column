@@ -3,7 +3,7 @@ import Storage
 public import Store
 public import Tree
 
-extension TreeStorage {
+extension __TreeColumn {
 
     public struct Dynamic<Element: ~Copyable>: ~Copyable {
 
@@ -34,12 +34,12 @@ extension TreeStorage {
     }
 }
 
-extension TreeStorage.Dynamic where Element: ~Copyable {
+extension __TreeColumn.Dynamic where Element: ~Copyable {
 
     public typealias Address = Index<Self>
 }
 
-extension TreeStorage.Dynamic: __TreeStorage where Element: ~Copyable {
+extension __TreeColumn.Dynamic: __TreeStorage where Element: ~Copyable {
 
     @inlinable
     public var _count: Index<Element>.Count { _arena.count }
@@ -105,7 +105,7 @@ extension TreeStorage.Dynamic: __TreeStorage where Element: ~Copyable {
     public func _validateLink(
         to parent: Store::Store.Generational.Handle,
         at index: Index<Self>
-    ) throws(__TreeError) {
+    ) throws(__TreePosition.Error) {
         let i = Int(bitPattern: index)
         let childCount = _arena.withLinks(at: parent) { $0.count }
         guard i >= 0, i <= childCount else { throw .childIndexOutOfBounds }
@@ -132,8 +132,8 @@ extension TreeStorage.Dynamic: __TreeStorage where Element: ~Copyable {
     }
 
     @inlinable
-    public func _childCount(at handle: Store::Store.Generational.Handle) -> Int {
-        _arena.withLinks(at: handle) { $0.count }
+    public func _childCount(at handle: Store::Store.Generational.Handle) -> Index<Element>.Count {
+        Index<Element>.Count(UInt(_arena.withLinks(at: handle) { $0.count }))
     }
 
     @inlinable
@@ -147,31 +147,31 @@ extension TreeStorage.Dynamic: __TreeStorage where Element: ~Copyable {
     }
 }
 
-extension TreeStorage.Dynamic: Copyable where Element: Copyable {}
+extension __TreeColumn.Dynamic: Copyable where Element: Copyable {}
 
-extension TreeStorage.Dynamic: Sendable where Element: Sendable {}
+extension __TreeColumn.Dynamic: Sendable where Element: Sendable {}
 
 extension __Tree where S: ~Copyable {
 
     @inlinable
-    public init<Element: ~Copyable>() where S == TreeStorage.Dynamic<Element> {
-        self.init(storage: TreeStorage.Dynamic<Element>())
+    public init<Element: ~Copyable>() where S == __TreeColumn.Dynamic<Element> {
+        self.init(storage: __TreeColumn.Dynamic<Element>())
     }
 
     @inlinable
     public init<Element: ~Copyable>(minimumCapacity: Index::Index<Element>.Count)
-    where S == TreeStorage.Dynamic<Element> {
-        self.init(storage: TreeStorage.Dynamic<Element>(minimumCapacity: minimumCapacity))
+    where S == __TreeColumn.Dynamic<Element> {
+        self.init(storage: __TreeColumn.Dynamic<Element>(minimumCapacity: minimumCapacity))
     }
 
     @inlinable
-    public init<Element>() where S == TreeStorage.Dynamic<Element> {
-        self.init(storage: TreeStorage.Dynamic<Element>())
+    public init<Element>() where S == __TreeColumn.Dynamic<Element> {
+        self.init(storage: __TreeColumn.Dynamic<Element>())
     }
 
     @inlinable
     public init<Element>(minimumCapacity: Index::Index<Element>.Count)
-    where S == TreeStorage.Dynamic<Element> {
-        self.init(storage: TreeStorage.Dynamic<Element>(minimumCapacity: minimumCapacity))
+    where S == __TreeColumn.Dynamic<Element> {
+        self.init(storage: __TreeColumn.Dynamic<Element>(minimumCapacity: minimumCapacity))
     }
 }
