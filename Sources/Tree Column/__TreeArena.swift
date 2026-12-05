@@ -1,9 +1,6 @@
 public import Index
 public import Memory
-public import Memory_Allocator
-public import Memory_Allocator_Pool
-import Memory_Pool
-public import Buffer_Shared
+public import Buffer_Sharing
 public import Storage
 public import Store
 public import Tree
@@ -49,7 +46,7 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
 
     @inlinable
     package var count: Index<Element>.Count {
-        Index<Element>.Count(UInt(Int(bitPattern: _column.withColumn { $0.count })))
+        Index<Element>.Count(UInt(Int(bitPattern: _column.read { $0.count })))
     }
 
     @inlinable
@@ -57,7 +54,7 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
         let slot = Int(bitPattern: position.index)
         guard
             slot >= 0,
-            let handle = _column.withColumn({ $0.handle(at: Index<Slot>(Ordinal(UInt(slot)))) }),
+            let handle = _column.read({ $0.handle(at: Index<Slot>(Ordinal(UInt(slot)))) }),
             UInt32(truncatingIfNeeded: handle.generation) == position.token
         else { return nil }
         return handle
@@ -69,12 +66,12 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
         links: consuming ChildLinks,
         parent: Store::Store.Generational.Handle?
     ) -> Store::Store.Generational.Handle {
-        _column.withUnique(
+        _column.modify(
             consuming: Slot(element: element, links: links, parentHandle: parent)
         ) { column, node -> Store::Store.Generational.Handle in
             if column.count == column.capacity {
                 let doubled = Index<Slot>.Count(UInt(2 &* Int(bitPattern: column.capacity)))
-                column.grow(to: doubled)
+                column.reserve(minimum: doubled)
             }
             return column.insert(node)
         }
@@ -82,7 +79,7 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
 
     @inlinable
     package mutating func removeNode(_ handle: Store::Store.Generational.Handle) -> Element {
-        guard let node = _column.withUnique({ $0.remove(handle) }) else {
+        guard let node = _column.modify({ $0.remove(handle) }) else {
 
             preconditionFailure("__TreeArena: live handle failed to resolve on removal")
         }
@@ -91,13 +88,13 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
 
     @inlinable
     package mutating func removeAll() {
-        _column.withUnique { $0.removeAll() }
+        _column.modify { $0.removeAll() }
         rootHandle = nil
     }
 
     @inlinable
     package func parentHandle(of handle: Store::Store.Generational.Handle) -> Store::Store.Generational.Handle? {
-        _column.withColumn { $0[handle].parentHandle }
+        _column.read { $0[handle].parentHandle }
     }
 
     @inlinable
@@ -105,7 +102,7 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
         at handle: Store::Store.Generational.Handle,
         _ body: (borrowing Element) -> R
     ) -> R {
-        _column.withColumn { body($0[handle].element) }
+        _column.read { body($0[handle].element) }
     }
 
     @inlinable
@@ -113,7 +110,7 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
         at handle: Store::Store.Generational.Handle,
         _ body: (borrowing ChildLinks) -> R
     ) -> R {
-        _column.withColumn { body($0[handle].links) }
+        _column.read { body($0[handle].links) }
     }
 
     @inlinable
@@ -121,7 +118,7 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
         at handle: Store::Store.Generational.Handle,
         _ body: (inout ChildLinks) -> R
     ) -> R {
-        _column.withUnique { body(&$0[handle].links) }
+        _column.modify { body(&$0[handle].links) }
     }
 
     @inlinable
@@ -129,7 +126,7 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
         at handle: Store::Store.Generational.Handle,
         _ body: (inout Element) -> R
     ) -> R {
-        _column.withUnique { body(&$0[handle].element) }
+        _column.modify { body(&$0[handle].element) }
     }
 }
 
