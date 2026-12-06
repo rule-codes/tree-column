@@ -10,7 +10,7 @@ extension `Tree Column Behaviour Tests` {
     struct `Tree column behaviour` {
         @Test
         func `an empty tree has no root and no nodes`() {
-            let tree = Tree<Int>()
+            let tree = TreeColumn<Int>()
             #expect(tree.isEmpty)
             #expect(tree.count == 0)
             #expect(tree.root == nil)
@@ -18,7 +18,7 @@ extension `Tree Column Behaviour Tests` {
 
         @Test
         func `inserted values are read back at their positions`() throws {
-            var tree = Tree<Int>()
+            var tree = TreeColumn<Int>()
             let root = try tree.insert(0, at: .root)
             let left = try tree.insert(1, at: .child(of: root, at: 0))
             let right = try tree.insert(2, at: .child(of: root, at: 1))
@@ -30,7 +30,7 @@ extension `Tree Column Behaviour Tests` {
 
         @Test
         func `removing an interior subtree frees exactly that subtree`() throws {
-            var tree = Tree<Int>()
+            var tree = TreeColumn<Int>()
             let root = try tree.insert(0, at: .root)
             let left = try tree.insert(1, at: .child(of: root, at: 0))
             let right = try tree.insert(2, at: .child(of: root, at: 1))
@@ -45,7 +45,7 @@ extension `Tree Column Behaviour Tests` {
 
         @Test
         func `removing the root empties the tree`() throws {
-            var tree = Tree<Int>()
+            var tree = TreeColumn<Int>()
             let root = try tree.insert(0, at: .root)
             _ = try tree.insert(1, at: .child(of: root, at: 0))
             try tree.prune(at: root)
@@ -55,7 +55,7 @@ extension `Tree Column Behaviour Tests` {
 
         @Test
         func `a second root insertion is refused`() throws {
-            var tree = Tree<Int>()
+            var tree = TreeColumn<Int>()
             _ = try tree.insert(0, at: .root)
             #expect(throws: (any Swift.Error).self) {
                 _ = try tree.insert(1, at: .root)

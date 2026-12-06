@@ -33,6 +33,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Generational", "Memory"]),
         .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Ring", "Sharing"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
+        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
     ],
     targets: [
         .target(
@@ -52,6 +53,7 @@ let package = Package(
         .testTarget(
             name: "Tree Column Tests",
             dependencies: [
+                .product(name: "Tagged", package: "tagged"),
                 .product(name: "Tree", package: "tree"),
                 .target(name: "Tree Column"),
             ]

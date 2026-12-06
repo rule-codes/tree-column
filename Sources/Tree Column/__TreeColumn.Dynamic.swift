@@ -142,7 +142,7 @@ extension __TreeColumn.Dynamic: __TreeStorage where Element: ~Copyable {
         _ body: (Store::Store.Generational.Handle) -> Void
     ) {
         _arena.links(at: handle) { links in
-            links.indices.forEach { index in body(links[index]) }
+            for index in links.indices { body(links[index]) }
         }
     }
 }
