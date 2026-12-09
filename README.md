@@ -1,6 +1,6 @@
 # tree-column
 
-Use this package when you need a tree in which any node can have any number of children, kept in order and addressed by index: document outlines, file hierarchies, syntax trees, UI view trees. Start from `Tree<Element>`, which is `__Tree<TreeStorage.Dynamic<Element>>`, and insert children with `.child(of:at:)`. Use swift-tree-n instead when every node has a fixed number of child slots (binary trees included), swift-tree-keyed when children are named by a hashable key, and swift-tree for code that should work over any tree layout. The general tree laws (stale positions, a single root, leaf-only `remove(at:)`, `removeSubtree(at:)`, traversal order and `height`) are in swift-tree.
+Use this package when you need a tree in which any node can have any number of children, kept in order and addressed by index: document outlines, file hierarchies, syntax trees, UI view trees. Start from `Tree<Element>`, which is `__Tree<TreeStorage.Dynamic<Element>>`, and insert children with `.child(of:at:)`. Use swift-tree-n instead when every node has a fixed number of child slots (binary trees included), swift-tree-keyed when children are named by a hashable key, and tree for code that should work over any tree layout. The general tree laws (stale positions, a single root, leaf-only `remove(at:)`, `removeSubtree(at:)`, traversal order and `height`) are in tree.
 
 ## Laws
 
