@@ -21,21 +21,7 @@ struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
     }
 
     @inlinable
-    package init() where Element: Copyable, ChildLinks: Copyable {
-        self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: 1))
-        self.rootHandle = nil
-    }
-
-    @inlinable
     package init(minimumCapacity: Index<Element>.Count) {
-        let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
-        self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
-        self.rootHandle = nil
-    }
-
-    @inlinable
-    package init(minimumCapacity: Index<Element>.Count)
-    where Element: Copyable, ChildLinks: Copyable {
         let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
         self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
         self.rootHandle = nil

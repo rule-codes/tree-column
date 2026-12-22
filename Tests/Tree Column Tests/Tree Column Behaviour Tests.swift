@@ -61,5 +61,30 @@ extension `Tree Column Behaviour Tests` {
                 _ = try tree.insert(1, at: .root)
             }
         }
+
+        @Test
+        func `a value is changed in place and its parent and children are found`() throws {
+            var tree = TreeColumn<Int>(minimumCapacity: 4)
+            let root = try tree.insert(0, at: .root)
+            let child = try tree.insert(1, at: .child(of: root, at: 0))
+            tree.modify(at: child) { $0 = 10 }
+            #expect(tree.peek(at: child) == 10)
+            #expect(tree.parent(of: child) == root)
+            #expect(tree._child(of: root, at: 0) == child)
+            #expect(tree._child(of: root, at: 1) == nil)
+            #expect(!tree.isLeaf(root))
+            #expect(tree.isLeaf(child))
+        }
+
+        @Test
+        func `clearing a tree removes every node and keeps it usable`() throws {
+            var tree = TreeColumn<Int>()
+            let root = try tree.insert(0, at: .root)
+            tree.clear()
+            #expect(tree.isEmpty)
+            #expect(tree.peek(at: root) == nil)
+            _ = try tree.insert(1, at: .root)
+            #expect(tree.count == 1)
+        }
     }
 }

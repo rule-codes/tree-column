@@ -19,18 +19,6 @@ extension __TreeColumn {
                 minimumCapacity: minimumCapacity
             )
         }
-
-        @inlinable
-        public init() where Element: Copyable {
-            _arena = __TreeArena<Element, [Store::Store.Generational.Handle]>()
-        }
-
-        @inlinable
-        public init(minimumCapacity: Index<Element>.Count) where Element: Copyable {
-            _arena = __TreeArena<Element, [Store::Store.Generational.Handle]>(
-                minimumCapacity: minimumCapacity
-            )
-        }
     }
 }
 
@@ -160,17 +148,6 @@ extension __Tree where S: ~Copyable {
 
     @inlinable
     public init<Element: ~Copyable>(minimumCapacity: Index::Index<Element>.Count)
-    where S == __TreeColumn.Dynamic<Element> {
-        self.init(storage: __TreeColumn.Dynamic<Element>(minimumCapacity: minimumCapacity))
-    }
-
-    @inlinable
-    public init<Element>() where S == __TreeColumn.Dynamic<Element> {
-        self.init(storage: __TreeColumn.Dynamic<Element>())
-    }
-
-    @inlinable
-    public init<Element>(minimumCapacity: Index::Index<Element>.Count)
     where S == __TreeColumn.Dynamic<Element> {
         self.init(storage: __TreeColumn.Dynamic<Element>(minimumCapacity: minimumCapacity))
     }
