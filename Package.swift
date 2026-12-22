@@ -43,9 +43,6 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Storage", package: "storage"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Buffer Sharing", package: "buffer"),
             ]
