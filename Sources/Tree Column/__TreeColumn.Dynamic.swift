@@ -1,5 +1,5 @@
 public import Index
-import Storage
+public import Storage
 public import Store
 public import Tree
 
