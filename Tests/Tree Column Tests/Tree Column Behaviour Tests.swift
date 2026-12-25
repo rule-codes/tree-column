@@ -54,6 +54,16 @@ extension `Tree Column Behaviour Tests` {
         }
 
         @Test
+        func `changing a copy leaves the original as it was`() throws {
+            var tree = TreeColumn<Int>(minimumCapacity: 4)
+            let root = try tree.insert(1, at: .root)
+            var copy = tree
+            copy.modify(at: root) { $0 = 2 }
+            #expect(tree.peek(at: root) == 1)
+            #expect(copy.peek(at: root) == 2)
+        }
+
+        @Test
         func `a second root insertion is refused`() throws {
             var tree = TreeColumn<Int>()
             _ = try tree.insert(0, at: .root)

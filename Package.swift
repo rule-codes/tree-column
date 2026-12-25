@@ -31,8 +31,6 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Generational", "Memory"]),
-        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Ring", "Sharing"]),
-        .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
     ],
     targets: [
@@ -43,8 +41,6 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Storage", package: "storage"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Buffer Sharing", package: "buffer"),
             ]
         ),
         .testTarget(
