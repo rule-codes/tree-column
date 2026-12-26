@@ -98,3 +98,32 @@ extension `Tree Column Behaviour Tests` {
         }
     }
 }
+
+extension `Tree Column Behaviour Tests` {
+    struct Token: ~Copyable {
+        let number: Int
+    }
+
+    @Suite
+    struct `A tree column of values that cannot be copied` {
+        @Test
+        func `an empty one holds no nodes, and an inserted value is read back`() throws {
+            var tree = TreeColumn<Token>()
+            let empty = tree.isEmpty
+            #expect(empty)
+            let root = try tree.insert(Token(number: 1), at: .root)
+            let number = tree.peek(at: root) { $0.number }
+            #expect(number == 1)
+        }
+
+        @Test
+        func `one made with a capacity starts empty and takes values`() throws {
+            var tree = TreeColumn<Token>(minimumCapacity: 4)
+            let empty = tree.isEmpty
+            #expect(empty)
+            _ = try tree.insert(Token(number: 2), at: .root)
+            let count = tree.count
+            #expect(count == 1)
+        }
+    }
+}
