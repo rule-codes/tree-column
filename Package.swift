@@ -30,7 +30,6 @@ let package = Package(
             url: "https://github.com/rule-codes/store",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Generational", "Memory"]),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
     ],
     targets: [
@@ -40,7 +39,6 @@ let package = Package(
                 .product(name: "Tree", package: "tree"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Store", package: "store"),
-                .product(name: "Storage", package: "storage"),
             ]
         ),
         .testTarget(
