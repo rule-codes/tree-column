@@ -87,6 +87,52 @@ extension `Tree Column Behaviour Tests` {
         }
 
         @Test
+        func `a removed child leaves its place to the next one, and its parent can go when the last is gone`() throws {
+            var tree = TreeColumn<Int>()
+            let root = try tree.insert(0, at: .root)
+            let left = try tree.insert(1, at: .child(of: root, at: 0))
+            let right = try tree.insert(2, at: .child(of: root, at: 1))
+            _ = try tree.insert(3, at: .child(of: left, at: 0))
+            try tree.prune(at: left)
+            #expect(tree._child(of: root, at: 0) == right)
+            #expect(tree._child(of: root, at: 1) == nil)
+            #expect(try tree.remove(at: right) == 2)
+            #expect(tree.isLeaf(root))
+            #expect(try tree.remove(at: root) == 0)
+            #expect(tree.isEmpty)
+        }
+
+        @Test(arguments: [2, 18_446_744_073_709_551_615] as [__TreeColumn.Dynamic<Int>.Address])
+        func `a child past the next free place is refused and nothing is inserted`(
+            address: __TreeColumn.Dynamic<Int>.Address
+        ) throws {
+            var tree = TreeColumn<Int>()
+            let root = try tree.insert(0, at: .root)
+            let child = try tree.insert(1, at: .child(of: root, at: 0))
+            #expect(throws: __TreePosition.Error.childIndexOutOfBounds) {
+                try tree.insert(2, at: .child(of: root, at: address))
+            }
+            #expect(tree.count == 2)
+            #expect(tree._child(of: root, at: 0) == child)
+            #expect(tree._child(of: root, at: address) == nil)
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a node is linked at the next free place, and past it the process stops`() async {
+            var storage = __TreeColumn.Dynamic<Int>()
+            let root = storage._insertNode(0, parent: nil)
+            let child = storage._insertNode(1, parent: root)
+            storage._linkChild(child, to: root, at: 0)
+            #expect(storage._childHandle(at: root, address: 0) == child)
+            await #expect(processExitsWith: .failure) {
+                var storage = __TreeColumn.Dynamic<Int>()
+                let root = storage._insertNode(0, parent: nil)
+                let child = storage._insertNode(1, parent: root)
+                storage._linkChild(child, to: root, at: 1)
+            }
+        }
+
+        @Test
         func `clearing a tree removes every node and keeps it usable`() throws {
             var tree = TreeColumn<Int>()
             let root = try tree.insert(0, at: .root)

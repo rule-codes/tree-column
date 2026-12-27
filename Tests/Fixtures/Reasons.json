@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/Tree Column/__TreeColumn.Dynamic.swift _linkChild index",
+    "digest": "6cc3813543f33d19-2b996d57b7d5d34d",
+    "claim": "precondition",
+    "reason": "__TreeStorage fixes the signature of _linkChild, which can neither fail nor return nothing. The index may be at most the number of children: _validateLink states that condition and throws childIndexOutOfBounds past it, and the tree calls it before it makes the node.",
+    "writer": 9920
+  },
+  {
+    "place": "Sources/Tree Column/__TreeColumn.Dynamic.swift _unlinkChild index",
+    "digest": "fb1ed4e95b1d658e-2b996d57b7d5d34d",
+    "claim": "safe",
+    "reason": "position is what firstIndex(of:) of the same array gave in the condition of this if, and nothing changes the array between the two, so it is the place of an element.",
+    "writer": 9920
+  }
+]

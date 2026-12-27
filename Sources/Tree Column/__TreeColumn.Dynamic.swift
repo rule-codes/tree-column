@@ -132,7 +132,7 @@ extension __TreeColumn.Dynamic: __TreeStorage where Element: ~Copyable {
 
     @inlinable
     public func _childCount(at handle: Store::Store.Generational.Handle) -> Index<Element>.Count {
-        Index<Element>.Count(UInt(_arena.links(at: handle) { $0.count }))
+        Index<Element>.Count(_arena.links(at: handle) { UInt($0.count) })
     }
 
     @inlinable
