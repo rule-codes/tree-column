@@ -55,7 +55,7 @@ extension `Tree Column Behaviour Tests` {
 
         @Test
         func `changing a copy leaves the original as it was`() throws {
-            var tree = TreeColumn<Int>(minimumCapacity: 4)
+            var tree = try TreeColumn<Int>(minimumCapacity: 4)
             let root = try tree.insert(1, at: .root)
             var copy = tree
             copy.modify(at: root) { $0 = 2 }
@@ -74,7 +74,7 @@ extension `Tree Column Behaviour Tests` {
 
         @Test
         func `a value is changed in place and its parent and children are found`() throws {
-            var tree = TreeColumn<Int>(minimumCapacity: 4)
+            var tree = try TreeColumn<Int>(minimumCapacity: 4)
             let root = try tree.insert(0, at: .root)
             let child = try tree.insert(1, at: .child(of: root, at: 0))
             tree.modify(at: child) { $0 = 10 }
@@ -117,19 +117,19 @@ extension `Tree Column Behaviour Tests` {
             #expect(tree._child(of: root, at: address) == nil)
         }
 
-        @Test(.timeLimit(.minutes(1)))
-        func `a node is linked at the next free place, and past it the process stops`() async {
+        @Test
+        func `a node is linked at the next free place and nowhere past it`() {
             var storage = __TreeColumn.Dynamic<Int>()
             let root = storage._insertNode(0, parent: nil)
             let child = storage._insertNode(1, parent: root)
-            storage._linkChild(child, to: root, at: 0)
+            let past = storage._linkChild(child, to: root, at: 1)
+            let outside = storage._linkChild(child, to: root, at: 18_446_744_073_709_551_615)
+            #expect(!past)
+            #expect(!outside)
+            #expect(storage._childCount(at: root) == 0)
+            let linked = storage._linkChild(child, to: root, at: 0)
+            #expect(linked)
             #expect(storage._childHandle(at: root, address: 0) == child)
-            await #expect(processExitsWith: .failure) {
-                var storage = __TreeColumn.Dynamic<Int>()
-                let root = storage._insertNode(0, parent: nil)
-                let child = storage._insertNode(1, parent: root)
-                storage._linkChild(child, to: root, at: 1)
-            }
         }
 
         @Test
@@ -141,6 +141,31 @@ extension `Tree Column Behaviour Tests` {
             #expect(tree.peek(at: root) == nil)
             _ = try tree.insert(1, at: .root)
             #expect(tree.count == 1)
+        }
+
+        @Test
+        func `the handle of a removed node gives nothing and links nothing`() throws {
+            var tree = TreeColumn<Int>()
+            let root = try tree.insert(0, at: .root)
+            let child = try tree.insert(1, at: .child(of: root, at: 0))
+            let parent = try #require(tree._liveHandle(root))
+            let handle = try #require(tree._liveHandle(child))
+            try tree.remove(at: child)
+
+            #expect(tree._withElement(at: handle) { $0 } == nil)
+            #expect(tree._childCount(at: handle) == nil)
+            #expect(tree._storage._childHandle(at: handle, address: 0) == nil)
+            #expect(throws: __TreeError.invalidPosition) { try tree._storage._validateLink(to: handle, at: 0) }
+            let linked = tree._storage._linkChild(handle, to: parent, at: 0)
+            #expect(!linked)
+            #expect(tree._childCount(at: parent) == 0)
+        }
+
+        @Test
+        func `a capacity that does not fit in the address space is refused`() {
+            #expect(throws: __TreeError.invalidCapacity) {
+                _ = try TreeColumn<Int>(minimumCapacity: 9_223_372_036_854_775_807).count
+            }
         }
     }
 }
@@ -164,7 +189,7 @@ extension `Tree Column Behaviour Tests` {
 
         @Test
         func `one made with a capacity starts empty and takes values`() throws {
-            var tree = TreeColumn<Token>(minimumCapacity: 4)
+            var tree = try TreeColumn<Token>(minimumCapacity: 4)
             let empty = tree.isEmpty
             #expect(empty)
             _ = try tree.insert(Token(number: 2), at: .root)

@@ -26,13 +26,13 @@
         func `__TreeColumn.Dynamic.init(minimumCapacity:) creates one storage of that capacity`() {
             // CEILING: the same four objects as `__TreeColumn.Dynamic.init()`, the slab holding four slots.
             Self.record("__TreeColumn.Dynamic.init(minimumCapacity: Index<Element>.Count)", expected: 4) {
-                Benchmark.consume(__TreeColumn.Dynamic<Unique>(minimumCapacity: Index<Unique>.Count(UInt(4))))
+                do { Benchmark.consume(try __TreeColumn.Dynamic<Unique>(minimumCapacity: Index<Unique>.Count(UInt(4)))) } catch {}
             }
             Self.record(
                 "__TreeColumn.Dynamic.init(minimumCapacity: Index<Element>.Count) where Element: Copyable",
                 expected: 4
             ) {
-                Benchmark.consume(__TreeColumn.Dynamic<Int>(minimumCapacity: Index<Int>.Count(UInt(4))))
+                do { Benchmark.consume(try __TreeColumn.Dynamic<Int>(minimumCapacity: Index<Int>.Count(UInt(4)))) } catch {}
             }
         }
 
@@ -46,9 +46,11 @@
         func `__Tree.init(minimumCapacity:) creates one storage of that capacity`() {
             // CEILING: the same four objects as `__TreeColumn.Dynamic.init(minimumCapacity:)`, which it calls.
             Self.record("__Tree.init(minimumCapacity: Index::Index<Element>.Count)", expected: 4) {
-                Benchmark.consume(
-                    __Tree<__TreeColumn.Dynamic<Int>>(minimumCapacity: Index<Int>.Count(UInt(4)))
-                )
+                do {
+                    Benchmark.consume(
+                        try __Tree<__TreeColumn.Dynamic<Int>>(minimumCapacity: Index<Int>.Count(UInt(4)))
+                    )
+                } catch {}
             }
         }
     }

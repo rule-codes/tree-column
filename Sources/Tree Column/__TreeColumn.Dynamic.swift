@@ -13,8 +13,8 @@ extension __TreeColumn {
         public init() { _arena = __TreeArena<Element, [Store::Store.Generational.Handle]>() }
 
         @inlinable
-        public init(minimumCapacity: Index<Element>.Count) {
-            _arena = __TreeArena<Element, [Store::Store.Generational.Handle]>(
+        public init(minimumCapacity: Index<Element>.Count) throws(__TreePosition.Error) {
+            _arena = try __TreeArena<Element, [Store::Store.Generational.Handle]>(
                 minimumCapacity: minimumCapacity
             )
         }
@@ -25,8 +25,8 @@ extension __TreeColumn {
         }
 
         @inlinable
-        public init(minimumCapacity: Index<Element>.Count) where Element: Copyable {
-            _arena = __TreeArena<Element, [Store::Store.Generational.Handle]>(
+        public init(minimumCapacity: Index<Element>.Count) throws(__TreePosition.Error) where Element: Copyable {
+            _arena = try __TreeArena<Element, [Store::Store.Generational.Handle]>(
                 minimumCapacity: minimumCapacity
             )
         }
@@ -63,7 +63,7 @@ extension __TreeColumn.Dynamic: __TreeStorage where Element: ~Copyable {
     }
 
     @inlinable
-    public mutating func _removeNode(_ handle: Store::Store.Generational.Handle) -> Element {
+    public mutating func _removeNode(_ handle: Store::Store.Generational.Handle) -> Element? {
         _arena.remove(handle)
     }
 
@@ -79,7 +79,7 @@ extension __TreeColumn.Dynamic: __TreeStorage where Element: ~Copyable {
     public func _withElement<R: ~Copyable>(
         at handle: Store::Store.Generational.Handle,
         _ body: (borrowing Element) -> R
-    ) -> R {
+    ) -> R? {
         _arena.withElement(at: handle, body)
     }
 
@@ -87,7 +87,7 @@ extension __TreeColumn.Dynamic: __TreeStorage where Element: ~Copyable {
     public mutating func _withElementMut<R: ~Copyable>(
         at handle: Store::Store.Generational.Handle,
         _ body: (inout Element) -> R
-    ) -> R {
+    ) -> R? {
         _arena.withElement(mutatingAt: handle, body)
     }
 
@@ -97,7 +97,7 @@ extension __TreeColumn.Dynamic: __TreeStorage where Element: ~Copyable {
         address index: Index<Self>
     ) -> Store::Store.Generational.Handle? {
         let i = Int(bitPattern: index)
-        return _arena.links(at: handle) { (i >= 0 && i < $0.count) ? $0[i] : nil }
+        return _arena.links(at: handle) { (i >= 0 && i < $0.count) ? $0[i] : nil }.flatMap { $0 }
     }
 
     @inlinable
@@ -106,18 +106,24 @@ extension __TreeColumn.Dynamic: __TreeStorage where Element: ~Copyable {
         at index: Index<Self>
     ) throws(__TreePosition.Error) {
         let i = Int(bitPattern: index)
-        let childCount = _arena.links(at: parent) { $0.count }
+        guard let childCount = _arena.links(at: parent, { $0.count }) else { throw .invalidPosition }
         guard i >= 0, i <= childCount else { throw .childIndexOutOfBounds }
     }
 
     @inlinable
+    @discardableResult
     public mutating func _linkChild(
         _ child: Store::Store.Generational.Handle,
         to parent: Store::Store.Generational.Handle,
         at index: Index<Self>
-    ) {
+    ) -> Bool {
         let i = Int(bitPattern: index)
-        _arena.links(mutatingAt: parent) { $0.insert(child, at: i) }
+        return _arena.contains(child)
+            && _arena.links(mutatingAt: parent) { links in
+                guard i >= 0, i <= links.count else { return false }
+                links.insert(child, at: i)
+                return true
+            } == true
     }
 
     @inlinable
@@ -125,14 +131,14 @@ extension __TreeColumn.Dynamic: __TreeStorage where Element: ~Copyable {
         _ child: Store::Store.Generational.Handle,
         from parent: Store::Store.Generational.Handle
     ) {
-        _arena.links(mutatingAt: parent) {
+        _ = _arena.links(mutatingAt: parent) {
             if let position = $0.firstIndex(of: child) { $0.remove(at: position) }
         }
     }
 
     @inlinable
-    public func _childCount(at handle: Store::Store.Generational.Handle) -> Index<Element>.Count {
-        Index<Element>.Count(_arena.links(at: handle) { UInt($0.count) })
+    public func _childCount(at handle: Store::Store.Generational.Handle) -> Index<Element>.Count? {
+        _arena.links(at: handle) { Index<Element>.Count(UInt($0.count)) }
     }
 
     @inlinable
@@ -140,7 +146,7 @@ extension __TreeColumn.Dynamic: __TreeStorage where Element: ~Copyable {
         at handle: Store::Store.Generational.Handle,
         _ body: (Store::Store.Generational.Handle) -> Void
     ) {
-        _arena.links(at: handle) { links in
+        _ = _arena.links(at: handle) { links in
             for index in links.indices { body(links[index]) }
         }
     }
@@ -158,9 +164,9 @@ extension __Tree where S: ~Copyable {
     }
 
     @inlinable
-    public init<Element: ~Copyable>(minimumCapacity: Index::Index<Element>.Count)
+    public init<Element: ~Copyable>(minimumCapacity: Index::Index<Element>.Count) throws(__TreePosition.Error)
     where S == __TreeColumn.Dynamic<Element> {
-        self.init(storage: __TreeColumn.Dynamic<Element>(minimumCapacity: minimumCapacity))
+        self.init(storage: try __TreeColumn.Dynamic<Element>(minimumCapacity: minimumCapacity))
     }
 
     @inlinable
@@ -169,8 +175,8 @@ extension __Tree where S: ~Copyable {
     }
 
     @inlinable
-    public init<Element>(minimumCapacity: Index::Index<Element>.Count)
+    public init<Element>(minimumCapacity: Index::Index<Element>.Count) throws(__TreePosition.Error)
     where S == __TreeColumn.Dynamic<Element> {
-        self.init(storage: __TreeColumn.Dynamic<Element>(minimumCapacity: minimumCapacity))
+        self.init(storage: try __TreeColumn.Dynamic<Element>(minimumCapacity: minimumCapacity))
     }
 }
