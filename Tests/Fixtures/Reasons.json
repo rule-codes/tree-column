@@ -5,12 +5,5 @@
     "claim": "safe",
     "reason": "The guard above it returns false for an index below 0 or past links.count, and insert(_:at:) takes every index from 0 to the count.",
     "writer": 9915
-  },
-  {
-    "place": "Sources/Tree Column/__TreeColumn.Dynamic.swift _unlinkChild index",
-    "digest": "99a9f76d15ac3789-f47c8582b9e2b1a1",
-    "claim": "safe",
-    "reason": "position is what firstIndex(of:) of the same array gave in the condition of this if, and nothing changes the array between the two, so it is the place of an element.",
-    "writer": 9915
   }
 ]
